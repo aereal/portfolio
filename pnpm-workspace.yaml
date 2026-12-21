@@ -4,3 +4,5 @@ allowBuilds:
   protobufjs: true
   re2: true
   sharp: false
+overrides:
+  cross-spawn: '7.1.1'
