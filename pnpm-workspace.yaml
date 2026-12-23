@@ -4,3 +4,7 @@ allowBuilds:
   protobufjs: true
   re2: true
   sharp: false
+overrides:
+  cross-spawn: '7.1.1'
+  minimatch: '11.0.8'
+  tar: '8.0.2'
