@@ -11,20 +11,26 @@
         <p>国内のブログサービスである<a href="https://hatenablog.com/">はてなブログ</a>の開発チームに所属。</p>
         <p>2017年8月からテックリードとして、ミドルウェアのアップデート戦略やシステムのリアーキテクチャリングの提案と遂行など 中長期的な視野に立ったエンジニアリングの牽引を務める。</p>
       activities:
-        - title: 課金システムのAWS移設およびコンテナワークロードへの移行
+        - id: billing-system-aws-migration
+          title: 課金システムのAWS移設およびコンテナワークロードへの移行
+          skills: [aws]
           startDate: 2019-12-01
           finishDate: 2020-01-31
           body: |-
             <p>立ち上げに携わった課金システムをオンプレミスからAWSに移設した。</p>
             <p>また、コンテナワークロード (AWS ECS) へ移行した。</p>
-        - title: 課金システムとサブスクリプションサービスのリニューアル
+        - id: billing-system-renewal
+          title: 課金システムとサブスクリプションサービスのリニューアル
+          skills: [perl]
           startDate: 2016-08-01
           finishDate: 2017-07-13
           body: <p>自社サービスと決済代行業者の間に立つ課金システムの新規開発と、既存のサブスクリプションメニューを移設・リニューアルするプロジェクトのリーダーを務めた。</p>
           relatedWorks:
             - https://speakerdeck.com/aereal/microservices-and-scala-at-hatena
             - https://speakerdeck.com/aereal/building-microservices-with-perl-and-scala-in-production
-        - title: 独自ドメインのTLS証明書自動プロビジョニングシステムの開発
+        - id: tls-certificate-provisioning
+          title: 独自ドメインのTLS証明書自動プロビジョニングシステムの開発
+          skills: [go, aws]
           startDate: 2018-01-01
           finishDate: 2018-06-14
           body: |-
@@ -34,7 +40,9 @@
           relatedWorks:
             - https://speakerdeck.com/aereal/the-construction-of-large-scale-tls-certificates-management-system-with-aws
             - https://speakerdeck.com/aereal/the-epic-of-migration-from-http-to-https-on-hatena-blog-with-aws
-        - title: UGCサービスのリニューアル
+        - id: hatena-blog-tags
+          title: UGCサービスのリニューアル
+          skills: [typescript, aws]
           startDate: 2018-09-01
           finishDate: 2019-11-07
           body: |-

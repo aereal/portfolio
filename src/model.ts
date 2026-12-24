@@ -30,12 +30,14 @@ export interface Site {
 }
 
 export interface JobEntry {
+  readonly id: string
   readonly title: string
   readonly startDate: string
   readonly finishDate?: string
   /** HTML */
   readonly body?: string
   readonly relatedWorks?: readonly Work[]
+  readonly skills?: readonly SkillTag[]
 }
 
 export interface JobAssignment {
@@ -53,3 +55,13 @@ export interface JobPosition {
 export interface Profile {
   readonly profileImage: { readonly url: string; readonly title: string }
 }
+
+export interface Skill {
+  readonly id: string
+  readonly name: string
+  readonly url?: string
+  /** HTML */
+  readonly description: string
+}
+
+export type SkillTag = Pick<Skill, "id" | "name">

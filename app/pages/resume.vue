@@ -1,6 +1,13 @@
 <script setup lang="ts">
+import {
+  filterJobPositionsBySkill,
+  parseSkillHash,
+  skillHash,
+  taggedSkills,
+} from "~~/src/skill-filter"
+
 const { data } = await useFetch("/api/content", {
-  pick: ["jobPositions", "profile"],
+  pick: ["jobPositions", "profile", "skills"],
 })
 if (!data.value) {
   throw createError({
@@ -8,7 +15,41 @@ if (!data.value) {
     statusMessage: "failed to load content",
   })
 }
-const { jobPositions, profile } = data.value
+const { jobPositions, profile, skills } = data.value
+
+const filterableSkills = taggedSkills(jobPositions, skills)
+const filterableSkillIds = filterableSkills.map((skill) => skill.id)
+
+const route = useRoute()
+const hydrated = ref(false)
+onMounted(() => {
+  hydrated.value = true
+})
+const selectedSkill = computed(() =>
+  hydrated.value ? parseSkillHash(route.hash, filterableSkillIds) : undefined
+)
+provideSelectedSkill(selectedSkill)
+
+const visiblePositions = computed(() =>
+  filterJobPositionsBySkill(jobPositions, selectedSkill.value)
+)
+const filterStatus = computed(() => {
+  const skill = filterableSkills.find((s) => s.id === selectedSkill.value)
+  if (skill === undefined) {
+    return ""
+  }
+  const count = visiblePositions.value
+    .flatMap((p) => p.assignments ?? [])
+    .flatMap((a) => a.activities ?? []).length
+  return `${skill.name} に関連する職務経験 (${count}件)`
+})
+
+const jobExperience = useTemplateRef("jobExperience")
+const showRelatedActivities = async (skillId: string) => {
+  await navigateTo({ hash: skillHash(skillId) })
+  await nextTick()
+  jobExperience.value?.scrollIntoView()
+}
 
 useHead({ title: "Resume - aereal" })
 </script>
@@ -49,137 +90,25 @@ useHead({ title: "Resume - aereal" })
           >
         </List>
       </Section>
-      <Section>
+      <Section ref="jobExperience">
         <Heading>職務経験</Heading>
+        <SkillFilter :skills="filterableSkills" />
+        <p aria-live="polite" class="text-sm text-muted">{{ filterStatus }}</p>
         <JobPosition
-          v-for="jobPosition in jobPositions"
+          v-for="jobPosition in visiblePositions"
           :key="jobPosition.name"
           :job-position="jobPosition"
         />
       </Section>
       <Section>
         <Heading>スキル</Heading>
-        <Section>
-          <Heading>Go</Heading>
-          <p>
-            複数のWebアプリケーションをスクラッチから設計・実装する経験あり。
-          </p>
-          <p>
-            独自ドメインのTLS証明書自動プロビジョニングシステムの開発では、TLS終端プロキシに同居し低レイテンシ・低リソース消費が求められるデーモンを開発した。
-          </p>
-          <p>
-            <a href="https://github.com/kayac/ecspresso">ecspresso</a
-            >などのOSSへ貢献するほか、自作のツールやライブラリを開発、所属企業への導入実績あり。
-          </p>
-          <List>
-            <ListItem
-              ><a href="https://github.com/aereal/otelgqlgen">otelgqlgen</a> -
-              <a href="https://github.com/99designs/gqlgen">gqlgen</a
-              >の拡張として働き<a href="https://opentelemetry.io"
-                >OpenTelemetry</a
-              >のトレースを収集・送信する</ListItem
-            >
-            <ListItem
-              ><a href="https://github.com/aereal/nagaya">nagaya</a> -
-              マルチテナントDBに対しRubyのapartmentのようにリクエストごとに接続するテナントDBを切り替えるライブラリ</ListItem
-            >
-          </List>
-        </Section>
-        <Section>
-          <Heading
-            ><a href="https://opentelemetry.io">OpenTelemetry</a></Heading
-          >
-          <p>
-            担当サービスの監視フレームワークをDatadog
-            APMから移行し本番導入したほか、CollectorをカスタムビルドしてAWS
-            Lambdaの拡張として動作する方法について発信している。
-          </p>
-          <List>
-            <ListItem
-              ><a
-                href="https://tech.classi.jp/entry/own-built-otel-collector-lambda-extension"
-                >Lambda Extensionと自家版OpenTelemetry Collector -
-                Classi開発者ブログ</a
-              ></ListItem
-            >
-            <ListItem
-              ><a href="https://tech.classi.jp/entry/opentelemetry-migration"
-                >実践OpenTelemetry - Classi開発者ブログ</a
-              ></ListItem
-            >
-          </List>
-          <p>
-            またコミュニティイベントであるOpenTelemetry Meetup
-            2024-06にて登壇経験あり。
-          </p>
-          <List>
-            <ListItem
-              ><a
-                href="https://speakerdeck.com/aereal/how-to-send-distibuted-traces-to-datadog-using-build-own-opentelemetry-lambda-distribution"
-                >How to send distibuted traces to Datadog using build own
-                OpenTelemetry-Lambda distribution - Speaker Deck</a
-              ></ListItem
-            >
-          </List>
-        </Section>
-        <Section>
-          <Heading>TypeScript</Heading>
-          <p>
-            フロントエンドに<a href="https://flow.org/">Flow</a
-            >が導入されていたサービスにTypeScriptを導入、linterやCIなどをセットアップしチームメンバーへの導入を行い移行プロジェクトを開始した
-            (現在も進行中)。
-          </p>
-          <p>
-            <a href="https://d.hatena.ne.jp/">新規サービス</a
-            >のフロントエンドに<a href="https://reactjs.org/">React</a
-            >と共に導入、設計から実装の大半を担当した。
-          </p>
-          <p>
-            クラウドリソースのモデル化とプロビジョニングを行うフレームワークである<a
-              href="https://aws.amazon.com/cdk/"
-              >AWS CDK</a
-            >の言語としてTypeScriptを採用、AWS
-            CloudFormationを置き換えるほか、社内外で再利用可能なライブラリを開発・メンテナンスしている。
-          </p>
-          <List>
-            <ListItem
-              ><a
-                href="https://github.com/aereal/cdk-ecs-task-retirement-events-mackerel-annotator"
-                >cdk-ecs-task-retirment-events-mackerel-annotator</a
-              ></ListItem
-            >
-            <ListItem
-              ><a href="https://github.com/aereal/cdk-mackerel-container-agent"
-                >cdk-mackerel-container-agent</a
-              ></ListItem
-            >
-          </List>
-        </Section>
-        <Section>
-          <Heading><abbr title="Amazon Web Services">AWS</abbr></Heading>
-          <p>
-            独自ドメインのTLS証明書自動プロビジョニングシステムの開発では、AWS
-            Step Functions, AWS Lambda, AWS
-            DynamoDBなどマネージドサービスを活用したシステムの設計を行った経験がある。
-          </p>
-        </Section>
-        <Section>
-          <Heading>Perl</Heading>
-          <p>一般的なWebサービスのサーバーサイドとして開発の経験多数。</p>
-          <p>いくつかのCPANモジュールも作った。</p>
-          <List>
-            <ListItem
-              ><a href="https://github.com/aereal/Text-Xslate-AST-Walker"
-                >Text::Xslate::AST::Walker</a
-              ></ListItem
-            >
-            <ListItem
-              ><a href="https://github.com/aereal/Template-Context-SourceMap"
-                >Template::Context::SourceMap</a
-              ></ListItem
-            >
-          </List>
-        </Section>
+        <SkillSection
+          v-for="skill in skills"
+          :key="skill.id"
+          :skill="skill"
+          :has-related-activities="filterableSkillIds.includes(skill.id)"
+          @show-related-activities="showRelatedActivities"
+        />
       </Section>
       <Section>
         <Heading>賞罰</Heading>
