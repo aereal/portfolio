@@ -79,3 +79,4 @@ playwright-report/
 .output
 .data
 .nitro
+/.cloudflare
