@@ -53,15 +53,11 @@ jobs:
         run: pnpm i --frozen-lockfile
       - name: build
         run: pnpm build
-      - name: setup firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AEREAL_ORG }}
-        run: |
-          creds="${RUNNER_TEMP}/firebase-service-account.json"
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$creds"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=${creds}" >> "$GITHUB_ENV"
       - name: deploy
-        run: pnpm exec firebase deploy --only hosting --project aereal-org --non-interactive
+        run: pnpm exec cf deploy ./dist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   deploy-preview:
     runs-on: ubuntu-26.04
     permissions:
@@ -89,22 +85,13 @@ jobs:
         run: pnpm i --frozen-lockfile
       - name: build
         run: pnpm build
-      - name: setup firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AEREAL_ORG }}
-        run: |
-          creds="${RUNNER_TEMP}/firebase-service-account.json"
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$creds"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=${creds}" >> "$GITHUB_ENV"
       - id: deploy
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        name: deploy
         run: |
-          channel="$(printf 'pr%s' "$PR_NUMBER")"
-          echo "channel: ${channel}"
-          result="$(pnpm exec firebase hosting:channel:deploy "$channel" --project aereal-org --expires 7d --json --non-interactive)"
-          echo 'deploy success'
-          url="$(echo "$result" | jq --exit-status -r '.result[].url')"
-          echo "url: ${url}"
+          result="$(pnpm exec cf previews deploy --preview-name "pr${PR_NUMBER}" ./dist)"
+          url="$(echo "$result" | jq --exit-status -r '.preview_urls[0]')"
           echo "url=${url}" >> "$GITHUB_OUTPUT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
