@@ -1,8 +1,5 @@
 allowBuilds:
-  es5-ext: true
   esbuild: true
-  protobufjs: true
-  re2: true
   sharp: false
   workerd: true
 overrides:
