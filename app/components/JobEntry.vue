@@ -22,7 +22,7 @@ const finish = jobEntry.finishDate ? toMonth(jobEntry.finishDate) : undefined
 </script>
 
 <template>
-  <Section margin-top="mt-45">
+  <Section :id="jobEntry.id" margin-top="mt-45">
     <Heading>{{ jobEntry.title }}</Heading>
     <div class="-mt-5 text-sm text-muted">
       <time :datetime="start.dateTime">{{ start.label }}</time>〜<time
@@ -31,6 +31,15 @@ const finish = jobEntry.finishDate ? toMonth(jobEntry.finishDate) : undefined
         >{{ finish.label }}</time
       ><template v-else>現在</template>
     </div>
+    <ul
+      v-if="jobEntry.skills !== undefined && jobEntry.skills.length > 0"
+      aria-label="スキル"
+      class="mt-10 mb-0 flex list-none flex-wrap gap-8 pl-0"
+    >
+      <li v-for="skill in jobEntry.skills" :key="skill.id">
+        <SkillLink :skill-id="skill.id">{{ skill.name }}</SkillLink>
+      </li>
+    </ul>
     <div v-if="jobEntry.body !== undefined" v-html="jobEntry.body" />
     <RelatedWorksList
       v-if="

@@ -1,0 +1,56 @@
+- /children: deep-equal
+- heading "職務経験" [level=2]
+- navigation "スキルで絞り込む":
+  - list:
+    - listitem:
+      - link "すべて":
+        - /url: /resume
+    - listitem:
+      - link "Go":
+        - /url: /resume
+    - listitem:
+      - link "TypeScript":
+        - /url: /resume#skill=typescript
+    - listitem:
+      - link "AWS":
+        - /url: /resume#skill=aws
+    - listitem:
+      - link "Perl":
+        - /url: /resume#skill=perl
+- paragraph: Go に関連する職務経験 (1件)
+- heading "ソフトウェアエンジニア" [level=3]
+- heading "株式会社はてな ブログチーム" [level=4]
+- paragraph: "2012年3月〜2013年2月、2015年12月〜2020年8月"
+- paragraph:
+  - text: 国内のブログサービスである
+  - link "はてなブログ":
+    - /url: https://hatenablog.com/
+  - text: の開発チームに所属。
+- paragraph: "2017年8月からテックリードとして、ミドルウェアのアップデート戦略やシステムのリアーキテクチャリングの提案と遂行など 中長期的な視野に立ったエンジニアリングの牽引を務める。"
+- heading "独自ドメインのTLS証明書自動プロビジョニングシステムの開発" [level=5]
+- time: "2018年1月"
+- text: 〜
+- time: "2018年6月"
+- list "スキル":
+  - listitem:
+    - link "Go":
+      - /url: /resume
+  - listitem:
+    - link "AWS":
+      - /url: /resume#skill=aws
+- paragraph: 独自ドメインを持ち込み可能なブログサービスで常時HTTPS接続するため、TLS証明書のオンデマンド発行とTLS終端プロキシ上で動的読み込みするシステムの設計と開発を担当した。
+- paragraph:
+  - text: "インタビュー:"
+  - link "大規模なユーザーコンテンツのHTTPS化 Let&#39;s Encryptも活用した「はてなブログ」のこだわり - GeekOutコラム":
+    - /url: https://geek-out.jp/column/entry/2018/10/02/110000/
+- paragraph
+- heading "関連" [level=5]
+- list:
+  - listitem:
+    - text: "-"
+    - link "ブログサービスのHTTPS化を支えたAWSで作るピタゴラスイッチ":
+      - /url: https://speakerdeck.com/aereal/the-construction-of-large-scale-tls-certificates-management-system-with-aws
+  - listitem:
+    - text: "-"
+    - link "AWSではてなブログの常時HTTPS配信をバーンとやる話":
+      - /url: https://speakerdeck.com/aereal/the-epic-of-migration-from-http-to-https-on-hatena-blog-with-aws

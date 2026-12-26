@@ -8,6 +8,8 @@ import type {
   JobPosition,
   Profile,
   Site,
+  Skill,
+  SkillTag,
   SocialAccount,
   Work,
 } from "./model"
@@ -18,6 +20,7 @@ export interface WholeContent {
   readonly socialAccounts: SocialAccount[]
   readonly site: Site
   readonly jobPositions: JobPosition[]
+  readonly skills: Skill[]
   readonly profile: Profile
 }
 
@@ -28,6 +31,7 @@ export interface RawContent {
   readonly socialAccounts: unknown
   readonly site: unknown
   readonly jobPositions: unknown
+  readonly skills: unknown
   readonly profile: unknown
 }
 
@@ -42,6 +46,7 @@ export const loadContent = (dataDir = defaultDataDir): WholeContent => {
     socialAccounts: load("social-accounts.yaml"),
     site: load("site.yaml"),
     jobPositions: load("job-positions.yaml"),
+    skills: load("skills.yaml"),
     profile: load("profile.yaml"),
   })
 }
@@ -59,15 +64,43 @@ export const buildContent = (raw: RawContent): WholeContent => {
     }
     return work
   }
+  const skills = array(raw.skills, "skills", toSkill)
+  const skillsById = new Map<string, Skill>()
+  skills.forEach((s, i) => {
+    if (skillsById.has(s.id)) {
+      throw new ContentError(`skills[${i}].id`, `duplicated skill id ${s.id}`)
+    }
+    skillsById.set(s.id, s)
+  })
+  const resolveSkill = (v: unknown, path: string): SkillTag => {
+    const id = expectString(v, path)
+    const skill = skillsById.get(id)
+    if (skill === undefined) {
+      throw new ContentError(path, `no skill found in skills.yaml for ${id}`)
+    }
+    return { id: skill.id, name: skill.name }
+  }
+
+  const activityIds = new Set<string>()
+  const toActivityId = (v: unknown, path: string): string => {
+    const id = expectSlug(v, path)
+    if (activityIds.has(id)) {
+      throw new ContentError(path, `duplicated activity id ${id}`)
+    }
+    activityIds.add(id)
+    return id
+  }
 
   const toJobEntry = (v: unknown, path: string): JobEntry => {
     const o = object(v, path)
     return {
+      id: field(o, "id", path, toActivityId),
       title: field(o, "title", path, expectString),
       startDate: field(o, "startDate", path, expectDate),
       ...optional(o, "finishDate", path, expectDate),
       ...optional(o, "body", path, expectString),
       ...optional(o, "relatedWorks", path, (x, p) => array(x, p, resolveWork)),
+      ...optional(o, "skills", path, (x, p) => array(x, p, resolveSkill)),
     }
   }
   const toJobAssignment = (v: unknown, path: string): JobAssignment => {
@@ -88,6 +121,18 @@ export const buildContent = (raw: RawContent): WholeContent => {
     }
   }
 
+  const jobPositions = array(raw.jobPositions, "jobPositions", toJobPosition)
+  skills.forEach((skill, i) => {
+    for (const [, id = ""] of skill.description.matchAll(/href="#([^"]*)"/g)) {
+      if (!activityIds.has(id)) {
+        throw new ContentError(
+          `skills[${i}].description`,
+          `no activity found for #${id}`
+        )
+      }
+    }
+  })
+
   return {
     works,
     blogs: array(raw.blogs, "blogs", toBlog),
@@ -97,7 +142,8 @@ export const buildContent = (raw: RawContent): WholeContent => {
       toSocialAccount
     ),
     site: toSite(raw.site, "site"),
-    jobPositions: array(raw.jobPositions, "jobPositions", toJobPosition),
+    jobPositions,
+    skills,
     profile: toProfile(raw.profile, "profile"),
   }
 }
@@ -117,6 +163,16 @@ const toWork = (v: unknown, path: string): Work => {
         lon: field(loc, "lon", p, expectNumber),
       }
     }),
+  }
+}
+
+const toSkill = (v: unknown, path: string): Skill => {
+  const o = object(v, path)
+  return {
+    id: field(o, "id", path, expectSlug),
+    name: field(o, "name", path, expectString),
+    ...optional(o, "url", path, expectString),
+    description: field(o, "description", path, expectString),
   }
 }
 
@@ -224,6 +280,14 @@ const expectNumber = (v: unknown, path: string): number => {
     throw new ContentError(path, "expected a number")
   }
   return v
+}
+
+const expectSlug = (v: unknown, path: string): string => {
+  const s = expectString(v, path)
+  if (!/^[a-z0-9-]+$/.test(s)) {
+    throw new ContentError(path, `expected [a-z0-9-]+ but got ${s}`)
+  }
+  return s
 }
 
 const expectDate = (v: unknown, path: string): string => {

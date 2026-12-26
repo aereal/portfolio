@@ -46,6 +46,24 @@
       - time: "2021年4月"
       - text: Classi株式会社に正社員として入社
   - heading "職務経験" [level=2]
+  - navigation "スキルで絞り込む":
+    - list:
+      - listitem:
+        - link "すべて":
+          - /url: /resume
+      - listitem:
+        - link "Go":
+          - /url: /resume#skill=go
+      - listitem:
+        - link "TypeScript":
+          - /url: /resume#skill=typescript
+      - listitem:
+        - link "AWS":
+          - /url: /resume#skill=aws
+      - listitem:
+        - link "Perl":
+          - /url: /resume#skill=perl
+  - paragraph
   - heading "マネージャー" [level=3]
   - heading "株式会社はてな シニアエンジニア" [level=4]
   - paragraph: 職能組織所属のマネージャーとして、3人程度のメンバーの人事評価やメンタリングを行う。
@@ -62,12 +80,20 @@
   - time: "2019年12月"
   - text: 〜
   - time: "2020年1月"
+  - list "スキル":
+    - listitem:
+      - link "AWS":
+        - /url: /resume#skill=aws
   - paragraph: 立ち上げに携わった課金システムをオンプレミスからAWSに移設した。
   - paragraph: また、コンテナワークロード (AWS ECS) へ移行した。
   - heading "課金システムとサブスクリプションサービスのリニューアル" [level=5]
   - time: "2016年8月"
   - text: 〜
   - time: "2017年7月"
+  - list "スキル":
+    - listitem:
+      - link "Perl":
+        - /url: /resume#skill=perl
   - paragraph: 自社サービスと決済代行業者の間に立つ課金システムの新規開発と、既存のサブスクリプションメニューを移設・リニューアルするプロジェクトのリーダーを務めた。
   - heading "関連" [level=5]
   - list:
@@ -83,6 +109,13 @@
   - time: "2018年1月"
   - text: 〜
   - time: "2018年6月"
+  - list "スキル":
+    - listitem:
+      - link "Go":
+        - /url: /resume#skill=go
+    - listitem:
+      - link "AWS":
+        - /url: /resume#skill=aws
   - paragraph: 独自ドメインを持ち込み可能なブログサービスで常時HTTPS接続するため、TLS証明書のオンデマンド発行とTLS終端プロキシ上で動的読み込みするシステムの設計と開発を担当した。
   - paragraph:
     - text: "インタビュー:"
@@ -103,6 +136,13 @@
   - time: "2018年9月"
   - text: 〜
   - time: "2019年11月"
+  - list "スキル":
+    - listitem:
+      - link "TypeScript":
+        - /url: /resume#skill=typescript
+    - listitem:
+      - link "AWS":
+        - /url: /resume#skill=aws
   - paragraph: ユーザーが言葉の意味を投稿できるサービス「はてなキーワード」の後継である「はてなブログ タグ」を開発した。
   - paragraph: テックリードとしてインフラからフロントエンドまでの技術選定を行う。
   - paragraph: IaCツールとしてAWS CDKの導入を決め、AWS CDK Meetupでも依頼を受け登壇する。
@@ -119,7 +159,10 @@
   - heading "スキル" [level=2]
   - heading "Go" [level=3]
   - paragraph: 複数のWebアプリケーションをスクラッチから設計・実装する経験あり。
-  - paragraph: 独自ドメインのTLS証明書自動プロビジョニングシステムの開発では、TLS終端プロキシに同居し低レイテンシ・低リソース消費が求められるデーモンを開発した。
+  - paragraph:
+    - link "独自ドメインのTLS証明書自動プロビジョニングシステムの開発":
+      - /url: "#tls-certificate-provisioning"
+    - text: では、TLS終端プロキシに同居し低レイテンシ・低リソース消費が求められるデーモンを開発した。
   - paragraph:
     - link "ecspresso":
       - /url: https://github.com/kayac/ecspresso
@@ -141,6 +184,10 @@
       - link "nagaya":
         - /url: https://github.com/aereal/nagaya
       - text: "- マルチテナントDBに対しRubyのapartmentのようにリクエストごとに接続するテナントDBを切り替えるライブラリ"
+  - paragraph:
+    - link "Go に関連する職務経験":
+      - /url: "#skill=go"
+      - text: 関連する職務経験 →
   - heading "OpenTelemetry" [level=3]:
     - link "OpenTelemetry":
       - /url: https://opentelemetry.io
@@ -187,8 +234,19 @@
       - text: "-"
       - link "cdk-mackerel-container-agent":
         - /url: https://github.com/aereal/cdk-mackerel-container-agent
+  - paragraph:
+    - link "TypeScript に関連する職務経験":
+      - /url: "#skill=typescript"
+      - text: 関連する職務経験 →
   - heading "AWS" [level=3]
-  - paragraph: 独自ドメインのTLS証明書自動プロビジョニングシステムの開発では、AWS Step Functions, AWS Lambda, AWS DynamoDBなどマネージドサービスを活用したシステムの設計を行った経験がある。
+  - paragraph:
+    - link "独自ドメインのTLS証明書自動プロビジョニングシステムの開発":
+      - /url: "#tls-certificate-provisioning"
+    - text: では、AWS Step Functions, AWS Lambda, AWS DynamoDBなどマネージドサービスを活用したシステムの設計を行った経験がある。
+  - paragraph:
+    - link "AWS に関連する職務経験":
+      - /url: "#skill=aws"
+      - text: 関連する職務経験 →
   - heading "Perl" [level=3]
   - paragraph: 一般的なWebサービスのサーバーサイドとして開発の経験多数。
   - paragraph: いくつかのCPANモジュールも作った。
@@ -201,6 +259,10 @@
       - text: "-"
       - link "Template::Context::SourceMap":
         - /url: https://github.com/aereal/Template-Context-SourceMap
+  - paragraph:
+    - link "Perl に関連する職務経験":
+      - /url: "#skill=perl"
+      - text: 関連する職務経験 →
   - heading "賞罰" [level=2]
   - list:
     - listitem:
